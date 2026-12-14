@@ -28,8 +28,8 @@ body{font-family:var(--sans);font-variant-numeric:lining-nums;color:var(--cream)
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-#bg{position:fixed;inset:-40px;z-index:-1;background-size:cover;background-position:center 30%;filter:blur(16px) brightness(.42) saturate(1.1)}
-#app{min-height:100vh;min-height:100dvh}
+#bg{position:fixed;inset:-40px;z-index:0;background-size:cover;background-position:center 30%;filter:blur(18px) brightness(.5) saturate(1.1);pointer-events:none}
+#app{position:relative;z-index:1;min-height:100vh;min-height:100dvh}
 .fadein{animation:fadein .45s ease both}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 .rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
@@ -187,6 +187,33 @@ details[open] summary::after{transform:rotate(225deg);margin-top:12px}
 .err{color:#f0a8a0;min-height:24px;margin-top:12px;font-size:15px}
 .shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .foot{text-align:center;font-family:var(--serif);font-style:italic;color:rgba(240,227,198,.55);margin-top:22px;font-size:17px}
+
+/* ---------- ORDINADOR ---------- */
+.topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 36px;
+  background:linear-gradient(180deg,rgba(22,14,9,.95),rgba(22,14,9,.82));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid rgba(217,185,106,.38);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-weight:600;font-size:36px;line-height:1}
+.logo .ic{width:36px;height:36px;color:var(--gold)}
+.toptabs{display:flex;gap:4px}
+.toptab{display:flex;align-items:center;gap:9px;padding:10px 16px;border-radius:12px;font-family:var(--serif);font-weight:600;font-size:20px;color:#e4d6b6;transition:background .15s,color .15s}
+.toptab svg{width:22px;height:22px}
+.toptab:hover{background:rgba(217,185,106,.1)}
+.toptab.on{color:#e8bf5e;background:rgba(217,185,106,.12)}
+.desk-hero{display:grid;grid-template-columns:minmax(340px,1fr) auto;gap:56px;align-items:center;max-width:1380px;margin:0 auto;padding:20px 56px;min-height:calc(100vh - 70px)}
+.desk-left .backbtn{margin-bottom:28px}
+.desk-left .orn2{width:64px;height:64px;color:var(--gold);margin-bottom:10px}
+.desk-left h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,4.6vw,76px);line-height:1.04;color:#f1e4c7;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+.desk-left h1.gold{font-weight:700;text-shadow:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.desk-left .sub{font-family:var(--serif);font-style:italic;font-size:23px;color:rgba(240,227,198,.72);margin:18px 0 38px;max-width:520px}
+.dstats{display:grid;grid-template-columns:repeat(3,1fr);max-width:580px;border-top:1px solid rgba(217,185,106,.45);padding-top:26px}
+.dstat{text-align:center;padding:0 8px}
+.dstat+.dstat{border-left:1px solid rgba(217,185,106,.45)}
+.dstat svg{width:38px;height:38px;color:var(--gold)}
+.dstat b{display:block;font-family:var(--serif);font-weight:700;font-size:50px;line-height:1.05;color:#f3e6c9}
+.dstat span{font-family:var(--serif);font-size:19px;color:#e6d8b8}
+.dcontent{font-family:var(--serif);font-size:19px;color:rgba(240,227,198,.7);margin-top:26px}
+.fadeedge{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 93%,transparent 100%),linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 93%,transparent 100%),linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-composite:intersect}
+@media (min-width:900px){.wrap{max-width:760px;padding-top:28px}.q-text{font-size:31px}.cap h1{font-size:42px}}
 </style>
 </head>
 <body>
@@ -398,16 +425,42 @@ function totals() {
 let timerId = null, onResize = null;
 function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
 function go(html, opts = {}) {
-  stopTimer(); onResize = null;
+  stopTimer(); onResize = null; refer = opts.refer || null; modeOrd = esOrdinador();
   document.documentElement.style.setProperty("--leather", opts.color || "#2a4a37");
   $app.innerHTML = html; window.scrollTo(0, 0);
 }
-window.addEventListener("resize", () => onResize && onResize());
+const esOrdinador = () => window.innerWidth >= 900 && window.innerWidth > window.innerHeight * 1.1;
+let refer = null, modeOrd = esOrdinador();
+window.addEventListener("resize", () => {
+  const m = esOrdinador();
+  if (m !== modeOrd && refer) { modeOrd = m; refer(); return; }
+  modeOrd = m; onResize && onResize();
+});
 const backBtn = (f, t) => `<button class="backbtn" onclick="${f}">${ICO.back}${esc(t)}</button>`;
 function tabbar(actiu) {
   const t = [["inici", "Inici", actiu === "inici" ? ICO.home : ICO.homeO, "home()"], ["stats", "Estadístiques", ICO.stats, "estadistiques()"],
     ["llista", "Assignatures", ICO.books, "llistaAssignatures()"], ["conf", "Configuració", ICO.gear, "configuracio()"]];
   return `<nav class="tabbar">${t.map(x => `<button class="tab ${x[0] === actiu ? "on" : ""}" onclick="${x[3]}">${x[2]}<span>${x[1]}</span></button>`).join("")}</nav>`;
+}
+function topbar(actiu) {
+  const t = [["inici", "Inici", ICO.home, "home()"], ["stats", "Estadístiques", ICO.stats, "estadistiques()"],
+    ["llista", "Assignatures", ICO.books, "llistaAssignatures()"], ["conf", "Configuració", ICO.gear, "configuracio()"]];
+  return `<header class="topbar"><button class="logo" onclick="home()"><span class="ic">${ICO.scales}</span><span class="gold">${CONFIG.nomApp}</span></button>
+    <nav class="toptabs">${t.map(x => `<button class="toptab ${x[0] === actiu ? "on" : ""}" onclick="${x[3]}">${x[2]}<span>${x[1]}</span></button>`).join("")}</nav></header>`;
+}
+const SI = {
+  clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8 10l1.5 1.5L12 9M8 15.5 9.5 17 12 14.5M14 10.5h3M14 16h3"/></svg>',
+  target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2"/><path d="m12 12 7-7M16 4.5V8h3.5"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 13.5h1M11.5 13.5h1M15 13.5h1M8 17h1M11.5 17h1M15 17h1"/></svg>',
+  err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/></svg>'
+};
+const dstats = arr => `<div class="dstats">${arr.map(x => `<div class="dstat">${x[0]}<b>${x[1]}</b><span>${x[2]}</span></div>`).join("")}</div>`;
+// Escenari retallat (només una franja vertical de la imatge) per a l'ordinador
+function encaixaRetall(scene, w, y0, y1, maxW, maxH) {
+  const stage = scene.querySelector(".stage");
+  const s = Math.min(maxW / w, maxH / (y1 - y0));
+  scene.style.width = (w * s) + "px"; scene.style.height = ((y1 - y0) * s) + "px";
+  stage.style.transform = `translateY(${-y0 * s}px) scale(${s})`;
 }
 // Ajusta una imatge-escenari (amplada w, alçada h) a la pantalla
 function encaixa(scene, w, h, cropTop, maxCrop, extraBottom, fitHeight) {
@@ -458,6 +511,21 @@ function home() {
     return `<div class="hole" style="left:${x0}px;top:${y0}px;width:${w}px;height:${hh}px;clip-path:${clip}"></div>
       <button class="bk" id="bk-${a.id}" style="left:${x0}px;top:${y0}px;width:${w}px;height:${hh}px;clip-path:${clip}" onclick="obre('${a.id}')" aria-label="Obrir ${esc(a.nom)}"><img src="${IMG.llibres[a.id]}" alt=""></button>`;
   }).join("");
+  if (esOrdinador()) {
+    go(`${topbar("inici")}<main class="desk-hero fadein">
+      <section class="desk-left">
+        <h1>${salut}.<br>Quina assignatura<br>obrim avui?</h1>
+        <p class="sub">Passa el ratolí per sobre dels llibres i fes clic al que vulguis estudiar.</p>
+        ${dstats([[SI.clip, t.resp, "Preguntes fetes"], [SI.target, t.pct + "%", "d'encerts"], [SI.cal, t.ratxa, "Dies seguits"]])}
+      </section>
+      <section><div class="scene fadeedge" id="scene"><div class="stage" style="width:852px;height:1650px">
+        <img class="base" src="${IMG.prestatgeria}" width="852" height="1650" alt="">${llibres}
+      </div></div></section>
+    </main>`, { refer: home });
+    const sc = document.getElementById("scene");
+    onResize = () => encaixaRetall(sc, 852, 388, 1440, Math.min(window.innerWidth * 0.5, 760), window.innerHeight - 110);
+    onResize(); lliscar(sc); return;
+  }
   go(`<div class="scene scene-shadow fadein" id="scene"><div class="stage" style="width:852px;height:1650px">
       <img class="base" src="${IMG.prestatgeria}" width="852" height="1650" alt="">
       <div class="greet dim">${salut}. Quina assignatura<br>obrim avui?</div>
@@ -466,7 +534,7 @@ function home() {
       <div class="num dim" style="left:316px">${t.pct}%</div>
       <div class="num dim" style="left:567px">${t.ratxa}</div>
     </div></div>
-    <div class="tab-space"></div>${tabbar("inici")}`);
+    <div class="tab-space"></div>${tabbar("inici")}`, { refer: home });
   const sc = document.getElementById("scene");
   onResize = () => encaixa(sc, 852, 1650, 0, 92, 84 + safeBottom(), true);
   onResize();
@@ -519,16 +587,39 @@ function assignatura(id) {
     const pill = m.n ? `<span class="pill ${m.err ? "alert" : ""}">${m.n}</span>` : `<span class="pill soon">${m.err ? "Cap" : "Aviat"}</span>`;
     return `<button class="hot ${m.n ? "" : "off"}" style="left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px" ${m.n ? `onclick="${m.f}"` : "disabled"}>${pill}</button>`;
   }).join("");
+  if (esOrdinador()) {
+    const nf = sabudes(id).filter(x => a.targetes.some(t => t.id === x)).length;
+    const cont = [plural(nP, "pregunta", "preguntes"), plural(a.targetes.length, "fitxa", "fitxes"), plural(a.vf.length, "afirmació", "afirmacions"), plural(a.esquemes.length, "esquema", "esquemes")];
+    go(`${topbar("")}<main class="desk-hero rise">
+      <section class="desk-left">
+        <button class="backbtn" onclick="home()">${ICO.back}Torna a la biblioteca</button>
+        <h1 class="gold">${esc(a.nom)}</h1>
+        <p class="sub">${nP || a.targetes.length ? "Tria com vols estudiar al llibre de la dreta." : "Encara no hi ha contingut. Aviat hi haurà preguntes dels apunts."}</p>
+        ${dstats([[SI.clip, s.resp, "Preguntes fetes"], [SI.target, (s.resp ? Math.round(s.enc / s.resp * 100) : 0) + "%", "d'encerts"], [SI.err, nErr, "Errors per repassar"]])}
+        ${nP || a.targetes.length ? `<p class="dcontent">Hi ha ${cont.join(", ")}.${a.targetes.length ? ` Domines ${nf} de ${a.targetes.length} fitxes.` : ""}</p>` : ""}
+      </section>
+      <section><div class="scene fadeedge" id="scene"><div class="stage" style="width:852px;height:1846px">
+        <img class="base" src="${IMG.oberts[id] || IMG.oberts.trafic}" width="852" height="1846" alt="">
+        <div class="btitle"><span class="gold" id="bt">${esc(a.nom)}</span></div>
+        ${files}
+      </div></div></section>
+    </main>`, { color: a.color, refer: () => assignatura(id) });
+    const sc = document.getElementById("scene");
+    onResize = () => encaixaRetall(sc, 852, 370, 1730, Math.min(window.innerWidth * 0.5, 720), window.innerHeight - 100);
+    onResize(); fitTitol(); return;
+  }
   go(`<div class="scene rise" id="scene"><div class="stage" style="width:852px;height:1846px">
       <img class="base" src="${IMG.oberts[id] || IMG.oberts.trafic}" width="852" height="1846" alt="">
       <button class="hot back" style="left:35px;top:125px;width:402px;height:80px" onclick="home()" aria-label="Torna a la biblioteca"></button>
       <div class="btitle"><span class="gold" id="bt">${esc(a.nom)}</span></div>
       ${files}
       <div class="bstat">${s.resp ? `${plural(s.resp, "pregunta feta", "preguntes fetes")} · ${Math.round(s.enc / s.resp * 100)}% d'encerts` : ""}</div>
-    </div></div>`, { color: a.color });
+    </div></div>`, { color: a.color, refer: () => assignatura(id) });
   const sc = document.getElementById("scene");
   onResize = () => encaixa(sc, 852, 1846, 95, 95, 0, false);
-  onResize();
+  onResize(); fitTitol();
+}
+function fitTitol() {
   const fit = () => {
     const sp = document.getElementById("bt"); if (!sp) return;
     let f = 86; sp.style.fontSize = f + "px";
@@ -539,7 +630,7 @@ function assignatura(id) {
 
 /* ---------- PÀGINA GENÈRICA (pergamí) ---------- */
 function pagina(a, titol, sub, cos, tornar) {
-  return `<div class="wrap rise">
+  return `${esOrdinador() ? topbar("") : ""}<div class="wrap rise">
     ${backBtn(tornar || `assignatura('${a.id}')`, tornar ? "Tornar" : "Torna al llibre")}
     <div class="page">
       <div class="cap"><h1 class="gold">${esc(titol)}</h1>${sub ? `<p>${esc(sub)}</p>` : ""}</div>
@@ -749,10 +840,12 @@ function esquemes(id) {
 
 /* ---------- PESTANYES ---------- */
 function paginaTab(titol, sub, cos, tab) {
-  go(`<div class="wrap rise"><div class="page">
+  const ord = esOrdinador();
+  const refer = { stats: estadistiques, llista: llistaAssignatures, conf: configuracio }[tab];
+  go(`${ord ? topbar(tab) : ""}<div class="wrap rise"><div class="page">
       <div class="cap"><h1 class="gold">${titol}</h1>${sub ? `<p>${sub}</p>` : ""}</div>
       <div class="inner">${cos}</div>
-    </div></div><div class="tab-space"></div>${tabbar(tab)}`);
+    </div></div>${ord ? "" : `<div class="tab-space"></div>${tabbar(tab)}`}`, { refer });
 }
 function estadistiques() {
   const t = totals();
